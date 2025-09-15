@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PostHog JS 测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .status {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+        button {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .article-section, .features-section, .actions-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+        .article {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 6px;
+            border-left: 4px solid #4caf50;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .article:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .read-more {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .feature-card {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .feature-card:hover {
+            border-color: #4caf50;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .actions-section button {
+            margin: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎉 PostHog 事件追踪演示</h1>
+        
+        <div class="status">
+            <h3>📊 PostHog 状态</h3>
+            <p>PostHog 已初始化，可以开始测试事件追踪。</p>
+        </div>
+
+        <!-- 模拟博客文章 -->
+        <div class="article-section">
+            <h2>📝 精彩文章</h2>
+            <div class="article" onclick="readArticle('ai-trends')">
+                <h3>🤖 人工智能的未来发展趋势</h3>
+                <p>探索AI技术如何改变我们的生活方式和工作方式...</p>
+                <span class="read-more">点击阅读更多 →</span>
+            </div>
+            
+            <div class="article" onclick="readArticle('web-dev')">
+                <h3>💻 现代Web开发最佳实践</h3>
+                <p>了解最新的前端框架、工具和技术栈...</p>
+                <span class="read-more">点击阅读更多 →</span>
+            </div>
+            
+            <div class="article" onclick="readArticle('data-science')">
+                <h3>📈 数据科学在商业中的应用</h3>
+                <p>如何利用数据分析提升业务决策能力...</p>
+                <span class="read-more">点击阅读更多 →</span>
+            </div>
+        </div>
+
+        <!-- 产品功能区域 -->
+        <div class="features-section">
+            <h2>🚀 产品功能</h2>
+            <div class="feature-grid">
+                <div class="feature-card" onclick="tryFeature('analytics')">
+                    <h4>📊 数据分析</h4>
+                    <p>实时监控用户行为</p>
+                </div>
+                <div class="feature-card" onclick="tryFeature('reports')">
+                    <h4>📋 报告生成</h4>
+                    <p>自动生成业务报告</p>
+                </div>
+                <div class="feature-card" onclick="tryFeature('alerts')">
+                    <h4>🔔 智能提醒</h4>
+                    <p>重要事件及时通知</p>
+                </div>
+                <div class="feature-card" onclick="tryFeature('integration')">
+                    <h4>🔗 第三方集成</h4>
+                    <p>无缝连接各种工具</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 用户操作区域 -->
+        <div class="actions-section">
+            <h2>🎮 用户操作</h2>
+            <button onclick="testEvent()">发送测试事件</button>
+            <button onclick="identifyUser()">识别用户</button>
+            <button onclick="checkFeatureFlag()">检查功能标志</button>
+            <button onclick="simulatePurchase()">模拟购买</button>
+            <button onclick="simulateSearch()">模拟搜索</button>
+            <button onclick="simulateDownload()">模拟下载</button>
+        </div>
+
+        <div id="output" style="margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 4px;">
+            <h4>📝 事件日志：</h4>
+            <div id="log"></div>
+        </div>
+    </div>
+
+    <!-- PostHog 脚本 -->
+    <script>
+        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init Ce Ls Ns Te As js capture Xe calculateEventProperties qs register register_once register_for_session unregister unregister_for_session Gs getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty Hs Us createPersonProfile Ws Os Js opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing zs debug L Bs getPageViewId captureTraceFeedback captureTraceMetric".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+        posthog.init('phc_5x6Jl9AYh65uUievqzRNdj1eoGXqQqJPlHNpcSMFHSs', {
+            api_host: 'https://us.i.posthog.com',
+            defaults: '2025-05-24',
+            person_profiles: 'identified_only', // or 'always' to create profiles for anonymous users as well
+        })
+    </script>
+
+    <script>
+        // 日志函数
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        // 文章阅读事件
+        function readArticle(articleId) {
+            posthog.capture('article_viewed', {
+                article_id: articleId,
+                article_title: getArticleTitle(articleId),
+                category: 'blog',
+                reading_time: Math.floor(Math.random() * 300) + 60, // 模拟阅读时间
+                user_engagement: 'high'
+            });
+            log(`📖 文章阅读事件: ${getArticleTitle(articleId)}`);
+        }
+
+        function getArticleTitle(articleId) {
+            const titles = {
+                'ai-trends': '人工智能的未来发展趋势',
+                'web-dev': '现代Web开发最佳实践',
+                'data-science': '数据科学在商业中的应用'
+            };
+            return titles[articleId] || '未知文章';
+        }
+
+        // 功能试用事件
+        function tryFeature(featureName) {
+            posthog.capture('feature_tried', {
+                feature_name: featureName,
+                feature_category: 'product',
+                trial_duration: Math.floor(Math.random() * 120) + 30, // 模拟试用时长
+                success: Math.random() > 0.2, // 80%成功率
+                user_satisfaction: Math.floor(Math.random() * 5) + 1 // 1-5分
+            });
+            log(`🚀 功能试用事件: ${featureName}`);
+        }
+
+        // 购买模拟事件
+        function simulatePurchase() {
+            const products = ['基础版', '专业版', '企业版'];
+            const product = products[Math.floor(Math.random() * products.length)];
+            const price = Math.floor(Math.random() * 500) + 99;
+            
+            posthog.capture('purchase_completed', {
+                product_name: product,
+                price: price,
+                currency: 'CNY',
+                payment_method: 'credit_card',
+                discount_applied: Math.random() > 0.7,
+                customer_type: 'new'
+            });
+            log(`💳 购买事件: ${product} - ¥${price}`);
+        }
+
+        // 搜索模拟事件
+        function simulateSearch() {
+            const searchTerms = ['数据分析', '人工智能', 'Web开发', '机器学习', '云计算'];
+            const term = searchTerms[Math.floor(Math.random() * searchTerms.length)];
+            
+            posthog.capture('search_performed', {
+                search_term: term,
+                search_category: 'content',
+                results_count: Math.floor(Math.random() * 50) + 10,
+                search_success: Math.random() > 0.1 // 90%成功率
+            });
+            log(`🔍 搜索事件: "${term}"`);
+        }
+
+        // 下载模拟事件
+        function simulateDownload() {
+            const fileTypes = ['PDF', 'Excel', 'PowerPoint', 'Word', '图片'];
+            const fileType = fileTypes[Math.floor(Math.random() * fileTypes.length)];
+            
+            posthog.capture('file_downloaded', {
+                file_type: fileType,
+                file_size: Math.floor(Math.random() * 10000) + 1000, // KB
+                download_source: 'website',
+                user_intent: 'research'
+            });
+            log(`📥 下载事件: ${fileType} 文件`);
+        }
+
+        // 基础测试函数
+        function testEvent() {
+            posthog.capture('my event', {
+                property: 'value',
+                custom_data: '这是自定义数据',
+                timestamp: new Date().toISOString(),
+                page_url: window.location.href
+            });
+            log('✅ 基础测试事件已发送');
+        }
+
+        function identifyUser() {
+            posthog.identify('demo_user_' + Math.floor(Math.random() * 1000), {
+                email: 'demo@example.com',
+                name: '演示用户',
+                plan: 'premium',
+                signup_date: new Date().toISOString()
+            });
+            log('✅ 用户已识别');
+        }
+
+        function checkFeatureFlag() {
+            const flagValue = posthog.getFeatureFlag('new_feature');
+            log(`🔍 功能标志 'new_feature' 的值: ${flagValue || '未设置'}`);
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            log('📄 页面已加载，PostHog 已初始化');
+            
+            // 发送页面浏览事件
+            posthog.capture('page_loaded', {
+                page_title: document.title,
+                page_url: window.location.href,
+                load_time: performance.now(),
+                user_agent: navigator.userAgent
+            });
+            
+            // 监听 PostHog 事件
+            posthog.on('$pageview', function() {
+                log('📊 页面浏览事件已记录');
+            });
+
+            // 模拟一些自动事件
+            setTimeout(() => {
+                posthog.capture('user_engagement', {
+                    engagement_type: 'page_interaction',
+                    time_on_page: 5,
+                    scroll_depth: 25
+                });
+                log('📈 用户参与度事件已发送');
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
